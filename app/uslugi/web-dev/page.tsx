@@ -1,0 +1,827 @@
+"use client"
+import { motion, useInView } from "framer-motion"
+import type React from "react"
+
+import { useRef, useEffect, useState } from "react"
+import { useRouter } from "next/navigation"
+import { Inter } from "next/font/google"
+import {
+  Globe,
+  TrendingUp,
+  ExternalLink,
+  ArrowUpRight,
+  CheckCircle,
+  Star,
+  ShoppingCart,
+  Target,
+  MessageCircle,
+  Mail,
+} from "lucide-react"
+
+const inter = Inter({ subsets: ["latin"] })
+
+const CustomButton = ({ children, variant = "primary", size = "md", className = "", onClick, ...props }) => {
+  const baseStyles =
+    "inline-flex items-center justify-center font-medium transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2"
+
+  const variants = {
+    primary: "bg-blue-600 hover:bg-blue-700 text-white focus:ring-blue-500",
+    secondary: "bg-white hover:bg-gray-50 text-gray-900 border border-gray-200 focus:ring-blue-500",
+    white: "bg-white hover:bg-gray-100 text-gray-900 focus:ring-blue-500",
+    sm: "px-3 py-1.5 text-sm rounded-lg",
+  }
+
+  const sizes = {
+    sm: "px-3 py-1.5 text-sm md:px-4 md:py-2 rounded-full",
+    md: "px-4 py-2 text-sm md:px-6 md:py-3 md:text-base rounded-full",
+    lg: "px-5 py-2.5 text-base md:px-8 md:py-4 md:text-lg rounded-full",
+  }
+
+  return (
+    <button className={`${baseStyles} ${variants[variant]} ${sizes[size]} ${className}`} onClick={onClick} {...props}>
+      {children}
+    </button>
+  )
+}
+
+export default function WebDevPage() {
+  const heroRef = useRef<HTMLDivElement | null>(null)
+  const serviceRef = useRef(null)
+  const processRef = useRef(null)
+  const typesRef = useRef(null)
+  const portfolioRef = useRef(null)
+  const benefitsRef = useRef(null)
+  const ctaRef = useRef(null)
+
+  const [activeTab, setActiveTab] = useState(0)
+  const router = useRouter()
+
+  const isServiceInView = useInView(serviceRef, { once: true, margin: "-100px" })
+  const isProcessInView = useInView(processRef, { once: true, margin: "-100px" })
+  const isTypesInView = useInView(typesRef, { once: true, margin: "-100px" })
+  const isPortfolioInView = useInView(portfolioRef, { once: true, margin: "-100px" })
+  const isBenefitsInView = useInView(benefitsRef, { once: true, margin: "-100px" })
+  const isCtaInView = useInView(ctaRef, { once: true, margin: "-100px" })
+
+  const handleAnchorNavigation = (href: string, e: React.MouseEvent<HTMLAnchorElement>) => {
+    e.preventDefault()
+
+    const sectionId = href.substring(2) // Remove "/#" from href
+
+    // Navigate to homepage and scroll to section
+    router.push("/")
+
+    // Wait for navigation to complete, then scroll
+    setTimeout(() => {
+      const section = document.getElementById(sectionId)
+      if (section) {
+        const headerHeight = 54 // Approximate navbar height
+        const yOffset = -headerHeight - 10
+        const y = section.getBoundingClientRect().top + window.pageYOffset + yOffset
+
+        window.scrollTo({ top: y, behavior: "smooth" })
+      }
+    }, 300)
+  }
+
+  useEffect(() => {
+    const heroEl = heroRef.current
+    if (!heroEl) return
+
+    let frameId: number
+    let currentBlur = 0
+
+    const loop = () => {
+      const scrollThreshold = window.innerHeight * 0.05
+      const activeScroll = Math.max(0, window.scrollY - scrollThreshold)
+      const maxScroll = window.innerHeight * 2
+      const progress = Math.min(activeScroll / maxScroll, 1)
+      const targetBlur = progress * 8
+
+      currentBlur += (targetBlur - currentBlur) * 0.1
+      heroEl.style.setProperty("--blur-value", `${currentBlur.toFixed(2)}px`)
+
+      frameId = requestAnimationFrame(loop)
+    }
+
+    frameId = requestAnimationFrame(loop)
+    return () => cancelAnimationFrame(frameId)
+  }, [])
+
+  const websiteTypes = [
+    {
+      title: "Strony wizytówki",
+      description: "Profesjonalna prezentacja Twojej firmy w internecie",
+      features: ["Responsywny design", "Optymalizacja SEO", "Formularz kontaktowy"],
+      icon: Globe,
+    },
+    {
+      title: "Sklepy internetowe",
+      description: "Kompleksowe rozwiązania e-commerce z systemem płatności",
+      features: ["Koszyk zakupowy", "Płatności online", "Panel administracyjny"],
+      icon: ShoppingCart,
+    },
+    {
+      title: "Aplikacje webowe",
+      description: "Zaawansowane systemy CRM i dedykowane narzędzia biznesowe",
+      features: ["Systemy CRM", "Dashboardy", "Integracje API"],
+      icon: Target,
+    },
+  ]
+
+  const benefits = [
+    {
+      title: "Zwiększenie sprzedaży",
+      description: "Profesjonalna strona buduje zaufanie i przekonuje klientów do zakupu Twoich produktów lub usług.",
+      icon: TrendingUp,
+    },
+    {
+      title: "Oszczędność czasu",
+      description: "Automatyzacja procesów i intuicyjny panel administracyjny pozwalają skupić się na rozwoju biznesu.",
+      icon: CheckCircle,
+    },
+    {
+      title: "Lepsze pozycjonowanie",
+      description: "Optymalizacja SEO sprawia, że Twoja strona jest łatwiej znajdowana przez potencjalnych klientów.",
+      icon: Globe,
+    },
+    {
+      title: "Profesjonalny wizerunek",
+      description: "Nowoczesny design i płynne działanie budują pozytywne pierwsze wrażenie o Twojej firmie.",
+      icon: Star,
+    },
+  ]
+
+  const WebsiteTypeIcon = ({ icon }) => {
+    const IconComponent = icon
+    return <IconComponent className="h-6 w-6 text-white" />
+  }
+
+  const WebsiteTypeTitle = ({ title }) => {
+    return <h3 className={`${inter.className} text-2xl md:text-4xl font-bold text-white mb-4`}>{title}</h3>
+  }
+
+  const WebsiteTypeDescription = ({ description }) => {
+    return <p className={`${inter.className} text-gray-300 mb-6 leading-relaxed text-base md:text-lg`}>{description}</p>
+  }
+
+  const WebsiteTypeFeatures = ({ features, gradient }) => {
+    return (
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-8">
+        {features.map((feature, i) => (
+          <div key={i} className="flex items-center">
+            <div className={`w-2 h-2 bg-gradient-to-r ${gradient} rounded-full mr-3`}></div>
+            <span className={`${inter.className} text-gray-300 text-sm md:text-base`}>{feature}</span>
+          </div>
+        ))}
+      </div>
+    )
+  }
+
+  const WebsiteTypeButton = ({ gradient }) => {
+    return (
+      <CustomButton size="md">
+        Rozpocznij projekt
+        <ArrowUpRight className="ml-2 h-4 w-4" />
+      </CustomButton>
+    )
+  }
+
+  return (
+    <div className="min-h-screen bg-white">
+      <section className="hero-layer">
+        <div className="hero-wrapper" ref={heroRef}>
+          <div className="hero-bg" />
+          <div className="hero-content">
+            <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 w-full text-white">
+              <motion.div
+                initial={{ opacity: 0, y: 30 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.8 }}
+                className="max-w-4xl"
+              >
+                <div className="flex items-center justify-start mb-6 md:mb-10">
+                  <div className="w-10 md:w-16 h-px bg-white/60 mr-4 md:mr-6" />
+                  <span
+                    className={`${inter.className} text-sm sm:text-base md:text-xl text-white/90 font-medium whitespace-nowrap`}
+                  >
+                    Profesjonalne strony internetowe
+                  </span>
+                </div>
+
+                <h1
+                  className={`${inter.className} text-2xl sm:text-3xl md:text-6xl lg:text-7xl xl:text-8xl font-bold mb-6 md:mb-12 leading-tight`}
+                >
+                  Strony Które
+                  <br />
+                  Generują Zyski
+                </h1>
+
+                <p
+                  className={`${inter.className} text-sm sm:text-base md:text-2xl text-white/90 mb-8 md:mb-16 max-w-3xl leading-relaxed font-light`}
+                >
+                  Projektujemy i budujemy strony internetowe, które przyciągają klientów, budują zaufanie i zwiększają
+                  Twoje zyski.
+                </p>
+
+                <CustomButton variant="white" size="lg" className="mb-12 md:mb-20">
+                  Wycena
+                  <div className="ml-2 sm:ml-3 w-4 sm:w-5 md:w-6 h-4 sm:h-5 md:h-6 bg-black rounded-full flex items-center justify-center">
+                    <ArrowUpRight className="w-2 sm:w-3 md:w-4 h-2 sm:h-3 md:h-4 text-white" />
+                  </div>
+                </CustomButton>
+
+                <div className="flex items-center justify-start">
+                  <div className="w-px h-12 sm:h-16 md:h-20 bg-white/30 mr-6 sm:mr-8 md:mr-10" />
+                  <div className="text-left">
+                    <div className="flex items-center mb-2 sm:mb-3">
+                      <div className="w-2 sm:w-3 h-2 sm:h-3 bg-[#2563eb] rounded-full mr-1 sm:mr-2"></div>
+                      <div className="w-1.5 sm:w-2 h-1.5 sm:h-2 bg-[#2563eb]/80 rounded-full mr-1 sm:mr-2"></div>
+                      <div className="w-1 h-1 bg-[#2563eb]/60 rounded-full"></div>
+                    </div>
+                    <p className={`${inter.className} text-white/90 text-base sm:text-lg md:text-xl font-medium`}>
+                      Najnowsze Technologie
+                    </p>
+                  </div>
+                </div>
+              </motion.div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div style={{ height: "100vh" }} aria-hidden />
+
+      <section ref={serviceRef} className="page-section bg-white py-16 md:py-32 px-6 sm:px-8 md:px-4 rounded-t-3xl">
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          animate={isServiceInView ? { opacity: 1, y: 0 } : {}}
+          transition={{ duration: 0.8 }}
+          className="max-w-4xl mx-auto"
+        >
+          <div className="text-center mb-12 md:mb-16">
+            <h2
+              className={`${inter.className} text-2xl md:text-5xl lg:text-6xl font-bold text-gray-900 mb-6 md:mb-8 leading-tight`}
+            >
+              Czym jest profesjonalna <span className="text-[#2563eb]">strona internetowa?</span>
+            </h2>
+            <p className={`${inter.className} text-base md:text-xl text-gray-600 max-w-3xl mx-auto mb-6`}>
+              To nie tylko ładny wygląd. To kompleksowe narzędzie biznesowe, które pracuje dla Ciebie 24/7, przyciąga
+              klientów i buduje zaufanie do Twojej marki.
+            </p>
+          </div>
+
+          <div className="grid md:grid-cols-2 gap-8 md:gap-12 items-center mb-8">
+            <div>
+              <div className="aspect-[4/3] bg-gradient-to-br from-blue-50 to-purple-50 rounded-3xl overflow-hidden">
+                <img
+                  src="/images/web-app-development.png"
+                  alt="Tworzenie stron internetowych"
+                  className="w-full h-full object-cover"
+                />
+              </div>
+            </div>
+            <div>
+              <h3 className={`${inter.className} text-xl md:text-3xl font-bold text-gray-900 mb-6 md:mb-8`}>
+                Co obejmuje naszą usługa?
+              </h3>
+              <ul className="space-y-4">
+                {[
+                  "Analiza potrzeb i strategia",
+                  "Projektowanie UX/UI",
+                  "Programowanie i optymalizacja",
+                  "Responsywność na wszystkich urządzeniach",
+                  "Optymalizacja SEO",
+                  "Integracje z systemami zewnętrznymi",
+                  "Wsparcie techniczne",
+                ].map((item, index) => (
+                  <li key={index} className="flex items-center">
+                    <CheckCircle className="h-4 w-4 md:h-5 md:w-5 text-green-500 mr-3 flex-shrink-0" />
+                    <span className={`${inter.className} text-gray-700 text-sm md:text-base`}>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+
+          <div className="text-center">
+            <CustomButton size="md" className="shadow-lg">
+              Rozpocznij Projekt
+              <div className="ml-3 w-5 h-5 md:w-6 md:h-6 bg-white rounded-full flex items-center justify-center">
+                <ArrowUpRight className="w-3 h-3 md:w-4 md:h-4 text-blue-600" />
+              </div>
+            </CustomButton>
+          </div>
+        </motion.div>
+      </section>
+
+      <section ref={processRef} className="page-section py-16 md:py-24 px-6 sm:px-8 md:px-4 bg-gray-900">
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          animate={isProcessInView ? { opacity: 1, y: 0 } : {}}
+          transition={{ duration: 0.8 }}
+          className="text-center mb-12 md:mb-16"
+        >
+          <h2 className={`${inter.className} text-xl md:text-5xl font-bold text-white mb-4 md:mb-6`}>
+            Jak tworzymy
+            <br />
+            <span className="text-blue-400">Twoją stronę?</span>
+          </h2>
+          <p className={`${inter.className} text-base md:text-xl text-gray-300 max-w-3xl mx-auto`}>
+            Nasz proces jest przemyślany i sprawdzony w dziesiątkach projektów. Każdy etap ma swój cel i prowadzi do
+            sukcesu Twojego biznesu.
+          </p>
+        </motion.div>
+
+        <div className="max-w-2xl mx-auto px-2">
+          <div className="bg-gray-50 rounded-3xl p-6 md:p-8 border border-gray-200">
+            <div className="space-y-6 md:space-y-8">
+              {[
+                {
+                  title: "ANALIZA",
+                  description:
+                    "Poznajemy Twój biznes, cele i grupę docelową. Analizujemy konkurencję i definiujemy strategię.",
+                },
+                {
+                  title: "PROJEKTOWANIE",
+                  description:
+                    "Tworzymy wireframes i projekty graficzne dopasowane do Twojej marki i potrzeb użytkowników.",
+                },
+                {
+                  title: "PROGRAMOWANIE",
+                  description: "Budujemy stronę używając najnowszych technologii, dbając o wydajność i bezpieczeństwo.",
+                },
+                {
+                  title: "WDROŻENIE",
+                  description:
+                    "Publikujemy stronę, testujemy wszystkie funkcje i zapewniamy ciągłe wsparcie techniczne.",
+                },
+              ].map((step, index) => (
+                <motion.div
+                  key={index}
+                  initial={{ opacity: 0, x: -30 }}
+                  animate={isProcessInView ? { opacity: 1, x: 0 } : {}}
+                  transition={{ duration: 0.6, delay: index * 0.2 }}
+                  className="flex items-start gap-4 md:gap-6"
+                >
+                  <div className="flex-shrink-0 flex flex-col items-center">
+                    <div className="w-8 h-8 md:w-10 md:h-10 bg-blue-500 rounded-full flex items-center justify-center shadow-lg">
+                      <span className={`${inter.className} text-white font-bold text-sm md:text-base`}>
+                        {index + 1}
+                      </span>
+                    </div>
+                    {index < 3 && <div className="w-px h-8 md:h-12 bg-gray-300 mt-3"></div>}
+                  </div>
+                  <div className="flex-1 pb-2">
+                    <h3 className={`${inter.className} text-base md:text-xl font-bold text-gray-900 mb-2`}>
+                      {step.title}
+                    </h3>
+                    <p className={`${inter.className} text-gray-600 leading-relaxed text-sm md:text-base`}>
+                      {step.description}
+                    </p>
+                  </div>
+                </motion.div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section ref={typesRef} className="page-section py-16 md:py-24 px-6 sm:px-8 md:px-4 bg-[#f9fafc]">
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          animate={isTypesInView ? { opacity: 1, y: 0 } : {}}
+          transition={{ duration: 0.8 }}
+          className="text-center mb-12 md:mb-16"
+        >
+          <div className="flex items-center justify-center mb-6">
+            <Globe className="h-5 w-5 text-blue-500 mr-2" />
+            <span className={`${inter.className} text-blue-600 text-sm font-medium`}>Nasze usługi</span>
+          </div>
+          <h2 className={`${inter.className} text-2xl md:text-5xl font-bold text-gray-900 mb-4 md:mb-6`}>
+            Tworzymy strony
+            <br />
+            <span className="text-blue-600">dopasowane do Ciebie</span>
+          </h2>
+          <p className={`${inter.className} text-base md:text-xl text-gray-600 max-w-3xl mx-auto mb-8`}>
+            Od prostych wizytówek po zaawansowane aplikacje webowe. Każdy projekt jest unikalny i dostosowany do Twoich
+            potrzeb biznesowych.
+          </p>
+        </motion.div>
+
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          animate={isTypesInView ? { opacity: 1, y: 0 } : {}}
+          transition={{ duration: 0.8 }}
+          className="max-w-7xl mx-auto px-2"
+        >
+          <div className="grid lg:grid-cols-3 gap-6 md:gap-8 mb-12">
+            {websiteTypes.map((type, index) => (
+              <motion.div
+                key={index}
+                initial={{ opacity: 0, y: 30 }}
+                animate={isTypesInView ? { opacity: 1, y: 0 } : {}}
+                transition={{ duration: 0.8, delay: index * 0.2 }}
+                className="bg-white border border-gray-200 rounded-2xl p-6 md:p-8 hover:border-blue-300 hover:shadow-lg transition-all duration-300 group"
+              >
+                <div className="flex items-center justify-center mb-6">
+                  <div className="inline-flex items-center justify-center w-16 h-16 md:w-18 md:h-18 bg-blue-600 rounded-2xl group-hover:bg-blue-700 transition-all duration-300 shadow-lg">
+                    <type.icon className="h-8 w-8 md:h-9 md:w-9 text-white" />
+                  </div>
+                </div>
+
+                <h3
+                  className={`${inter.className} text-xl md:text-2xl font-bold text-gray-900 mb-4 leading-tight text-center group-hover:text-blue-700 transition-colors duration-300`}
+                >
+                  {type.title}
+                </h3>
+
+                <p className={`${inter.className} text-gray-600 mb-6 leading-relaxed text-sm md:text-base text-center`}>
+                  {type.description}
+                </p>
+
+                <div className="space-y-3 mb-6">
+                  {type.features.map((feature, i) => (
+                    <div key={i} className="flex items-center">
+                      <div className="w-2 h-2 bg-blue-500 rounded-full mr-3"></div>
+                      <span className={`${inter.className} text-gray-700 text-sm md:text-base`}>{feature}</span>
+                    </div>
+                  ))}
+                </div>
+              </motion.div>
+            ))}
+          </div>
+        </motion.div>
+
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          animate={isTypesInView ? { opacity: 1, y: 0 } : {}}
+          transition={{ duration: 0.8, delay: 0.8 }}
+          className="max-w-4xl mx-auto text-center px-2"
+        >
+          <h2 className={`${inter.className} text-xl md:text-3xl font-bold text-gray-900 mb-4`}>
+            Masz coś wyjątkowego na myśli?
+          </h2>
+
+          <p className={`${inter.className} text-gray-600 leading-relaxed text-base md:text-lg mb-6 max-w-2xl mx-auto`}>
+            Tworzymy nie tylko wizytówki czy sklepy - realizujemy każdy pomysł.
+          </p>
+
+          <CustomButton
+            size="sm"
+            onClick={() => {
+              const contactSection = document.getElementById("kontakt")
+              if (contactSection) {
+                contactSection.scrollIntoView({ behavior: "smooth" })
+              }
+            }}
+          >
+            Porozmawiajmy o Twoim pomyśle
+            <ArrowUpRight className="ml-2 h-4 w-4 md:h-5 md:w-5" />
+          </CustomButton>
+        </motion.div>
+      </section>
+
+      <section ref={portfolioRef} className="page-section py-16 md:py-24 px-6 sm:px-8 md:px-4 bg-slate-800">
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          animate={isPortfolioInView ? { opacity: 1, y: 0 } : {}}
+          transition={{ duration: 0.8 }}
+          className="text-center mb-12 md:mb-16"
+        >
+          <h2
+            className={`${inter.className} text-2xl md:text-5xl lg:text-6xl font-bold text-white mb-4 md:mb-6 leading-tight`}
+          >
+            Przykład z naszego portfolio
+          </h2>
+          <p className={`${inter.className} text-base md:text-xl text-gray-300 max-w-3xl mx-auto mb-6 md:mb-8`}>
+            Każdy projekt to unikalna historia. Oto jeden z naszych ostatnich projektów, który pokazuje nasze podejście
+            do tworzenia skutecznych stron internetowych.
+          </p>
+        </motion.div>
+
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          animate={isPortfolioInView ? { opacity: 1, y: 0 } : {}}
+          transition={{ duration: 0.8, delay: 0.2 }}
+          className="bg-white rounded-3xl p-6 md:p-8 shadow-lg max-w-6xl mx-auto"
+        >
+          <div className="grid lg:grid-cols-2 gap-8 md:gap-12 items-center">
+            <div>
+              <div className="inline-block px-3 py-1 md:px-4 md:py-2 bg-blue-100 text-blue-800 rounded-full text-xs md:text-sm font-medium mb-3 md:mb-4">
+                E-commerce • B2C
+              </div>
+              <h3 className={`${inter.className} text-xl md:text-3xl font-bold text-gray-900 mb-3 md:mb-4`}>
+                Sklep internetowy EcoStyle
+              </h3>
+              <p className={`${inter.className} text-gray-600 mb-6 md:mb-8 leading-relaxed text-sm md:text-base`}>
+                Kompleksowy sklep internetowy dla marki odzieżowej EcoStyle. Projekt obejmował nie tylko design i
+                development, ale także integrację z systemami płatności, zarządzanie zapasami i zaawansowaną analityką
+                sprzedaży.
+              </p>
+
+              <div className="flex flex-col sm:flex-row gap-3 md:gap-4">
+                <CustomButton size="md">
+                  Zobacz szczegóły
+                  <ExternalLink className="ml-2 h-3 w-3 md:h-4 md:w-4" />
+                </CustomButton>
+                <CustomButton variant="secondary" size="md">
+                  Więcej projektów
+                </CustomButton>
+              </div>
+            </div>
+
+            <div className="relative">
+              <div className="aspect-[4/3] bg-gradient-to-br from-blue-50 to-purple-50 rounded-3xl overflow-hidden">
+                <img
+                  src="/images/portfolio-ecommerce.png"
+                  alt="EcoStyle - sklep internetowy"
+                  className="w-full h-full object-cover"
+                />
+              </div>
+            </div>
+          </div>
+        </motion.div>
+      </section>
+
+      <section ref={benefitsRef} className="page-section py-16 md:py-24 px-6 sm:px-8 md:px-4 bg-[#f9fafc]">
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          animate={isBenefitsInView ? { opacity: 1, y: 0 } : {}}
+          transition={{ duration: 0.8 }}
+          className="text-center mb-12 md:mb-16"
+        >
+          <h2 className={`${inter.className} text-xl md:text-3xl font-bold text-gray-900 mb-4 md:mb-6`}>
+            Korzyści dla Twojego biznesu
+          </h2>
+        </motion.div>
+
+        <div className="max-w-4xl mx-auto px-2">
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            animate={isBenefitsInView ? { opacity: 1, y: 0 } : {}}
+            transition={{ duration: 0.8 }}
+            className="space-y-6 md:space-y-8"
+          >
+            {benefits.map((benefit, index) => (
+              <div key={index} className="flex items-start gap-4 md:gap-6">
+                <div className="flex-shrink-0 w-8 h-8 md:w-10 md:h-10 bg-blue-500 rounded-full flex items-center justify-center mt-1">
+                  <benefit.icon className="h-4 w-4 md:h-5 md:w-5 text-white" />
+                </div>
+                <div>
+                  <h3 className={`${inter.className} text-lg md:text-xl font-semibold text-gray-900 mb-2`}>
+                    {benefit.title}
+                  </h3>
+                  <p className={`${inter.className} text-gray-600 leading-relaxed text-sm md:text-base`}>
+                    {benefit.description}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </motion.div>
+        </div>
+      </section>
+
+      <section id="kontakt" ref={ctaRef} className="page-section py-12 md:py-24 px-6 sm:px-8 md:px-4 bg-white relative">
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          animate={isCtaInView ? { opacity: 1, y: 0 } : {}}
+          transition={{ duration: 0.8 }}
+          className="relative z-10 max-w-5xl mx-auto"
+        >
+          <div className="text-center mb-8 md:mb-12">
+            <div className="inline-flex items-center justify-center w-12 h-12 md:w-16 md:h-16 bg-blue-500 rounded-2xl mb-4 md:mb-6">
+              <Globe className="h-6 w-6 md:h-8 md:w-8 text-white" />
+            </div>
+
+            <h2
+              className={`${inter.className} text-2xl md:text-4xl lg:text-5xl font-bold text-gray-900 mb-4 md:mb-6 leading-tight`}
+            >
+              Rozpocznijmy
+              <br />
+              <span className="text-blue-600">Twój projekt</span>
+            </h2>
+
+            <p
+              className={`${inter.className} text-base md:text-xl text-gray-600 max-w-3xl mx-auto mb-6 md:mb-8 leading-relaxed`}
+            >
+              Gotowy na profesjonalną stronę internetową? Porozmawiajmy o Twoich potrzebach i stwórzmy coś wyjątkowego
+              razem.
+            </p>
+          </div>
+
+          <div className="max-w-2xl mx-auto px-2">
+            <motion.div
+              initial={{ opacity: 0, y: 30 }}
+              animate={isCtaInView ? { opacity: 1, y: 0 } : {}}
+              transition={{ duration: 0.8, delay: 0.2 }}
+              className="bg-gray-50 rounded-2xl p-6 md:p-8 border border-gray-200"
+            >
+              <h3 className={`${inter.className} text-xl md:text-2xl font-bold text-gray-900 mb-4 md:mb-6`}>
+                Bezpłatna konsultacja
+              </h3>
+
+              <div className="space-y-4 md:space-y-6">
+                <div className="grid md:grid-cols-2 gap-4">
+                  <div>
+                    <label className={`${inter.className} block text-sm font-medium text-gray-700 mb-2`}>
+                      Imię i nazwisko
+                    </label>
+                    <input
+                      type="text"
+                      className="w-full px-3 md:px-4 py-2 md:py-3 text-sm md:text-base rounded-full border border-gray-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all duration-200"
+                      placeholder="Jan Kowalski"
+                    />
+                  </div>
+                  <div>
+                    <label className={`${inter.className} block text-sm font-medium text-gray-700 mb-2`}>Email</label>
+                    <input
+                      type="email"
+                      className="w-full px-3 md:px-4 py-2 md:py-3 text-sm md:text-base rounded-full border border-gray-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all duration-200"
+                      placeholder="jan@firma.pl"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className={`${inter.className} block text-sm font-medium text-gray-700 mb-2`}>
+                    Rodzaj projektu
+                  </label>
+                  <select className="w-full px-3 md:px-4 py-2 md:py-3 text-sm md:text-base rounded-full border border-gray-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all duration-200">
+                    <option>Strona wizytówka</option>
+                    <option>Sklep internetowy</option>
+                    <option>Aplikacja webowa</option>
+                    <option>Redesign istniejącej strony</option>
+                    <option>Inne</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className={`${inter.className} block text-sm font-medium text-gray-700 mb-2`}>
+                    Opowiedz o swoim projekcie
+                  </label>
+                  <textarea
+                    rows={3}
+                    className="w-full px-3 md:px-4 py-2 md:py-3 text-sm md:text-base rounded-full border border-gray-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all duration-200 resize-none"
+                    placeholder="Opisz swoje potrzeby, cele i oczekiwania..."
+                  />
+                </div>
+
+                <CustomButton size="sm" className="w-full">
+                  Wyślij
+                  <ArrowUpRight className="ml-2 h-4 w-4 md:h-5 md:w-5" />
+                </CustomButton>
+
+                <div className="text-center pt-4 border-t border-gray-200">
+                  <p className={`${inter.className} text-sm text-gray-600 mb-3`}>Potrzebujesz szybkiej odpowiedzi?</p>
+                  <div className="flex gap-4 justify-center items-center">
+                    <a
+                      href="https://wa.me/48123456789"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center justify-center w-10 h-10 bg-green-500 hover:bg-green-600 text-white rounded-full transition-colors duration-200"
+                      title="WhatsApp"
+                    >
+                      <MessageCircle className="h-5 w-5" />
+                    </a>
+                    <a
+                      href="mailto:kontakt@srakulka.pl"
+                      className="flex items-center justify-center w-10 h-10 bg-blue-500 hover:bg-blue-600 text-white rounded-full transition-colors duration-200"
+                      title="Email"
+                    >
+                      <Mail className="h-5 w-5" />
+                    </a>
+                  </div>
+                  <p className={`${inter.className} text-xs text-gray-500 mt-2`}>
+                    Odpowiadamy w ciągu 2 godzin w dni robocze
+                  </p>
+                </div>
+              </div>
+            </motion.div>
+          </div>
+        </motion.div>
+      </section>
+
+      <footer className="page-section bg-slate-800 text-white py-8 md:py-12 px-6 sm:px-8 md:px-4">
+        <div className="max-w-4xl mx-auto">
+          <div className="mb-6 md:mb-8">
+            <h3 className={`${inter.className} text-2xl md:text-3xl font-bold mb-4`}>Reklamour</h3>
+            <p className={`${inter.className} text-gray-100 max-w-md text-sm md:text-base leading-relaxed`}>
+              Tworzymy profesjonalne strony internetowe, które przyciągają klientów i zwiększają zyski Twojego biznesu.
+            </p>
+          </div>
+
+          <div className="mb-6 md:mb-8">
+            <div>
+              <h4 className={`${inter.className} text-white font-semibold mb-4 text-sm md:text-base`}>Sekcje</h4>
+              <ul className="grid grid-cols-2 gap-x-8 gap-y-2 md:gap-y-3">
+                <li>
+                  <a
+                    href="/#poznajmy-sie"
+                    onClick={(e) => handleAnchorNavigation("/#poznajmy-sie", e)}
+                    className={`${inter.className} text-gray-200 hover:text-white transition-colors text-sm md:text-base`}
+                  >
+                    O nas
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="/#uslugi"
+                    onClick={(e) => handleAnchorNavigation("/#uslugi", e)}
+                    className={`${inter.className} text-gray-200 hover:text-white transition-colors text-sm md:text-base`}
+                  >
+                    Usługi
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="/portfolio"
+                    onClick={(e) => {
+                      e.preventDefault()
+                      router.push("/portfolio")
+                    }}
+                    className={`${inter.className} text-gray-200 hover:text-white transition-colors text-sm md:text-base`}
+                  >
+                    Portfolio
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="/#kontakt"
+                    onClick={(e) => handleAnchorNavigation("/#kontakt", e)}
+                    className={`${inter.className} text-gray-200 hover:text-white transition-colors text-sm md:text-base`}
+                  >
+                    Kontakt
+                  </a>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <div className="pt-4 md:pt-6 border-t border-gray-700">
+            <p className={`${inter.className} text-gray-300 text-center text-xs md:text-sm`}>
+              © 2025 Reklamour. Wszystkie prawa zastrzeżone.
+            </p>
+          </div>
+        </div>
+      </footer>
+
+      <style jsx>{`
+        .hero-layer {
+          position: fixed;
+          inset: 0 auto auto 0;
+          width: 100%;
+          height: 100vh;
+          z-index: 1;
+          overflow: clip;
+          isolation: isolate;
+        }
+
+        .hero-wrapper {
+          width: 100%;
+          height: 100%;
+          transform: translateZ(0);
+          backface-visibility: hidden;
+          contain: layout paint style;
+          will-change: transform;
+          filter: blur(var(--blur-value, 0px));
+        }
+
+        .hero-bg {
+          position: absolute;
+          inset: 0;
+          background: url(/modern-office-workspace.png) center/cover no-repeat;
+        }
+
+        .hero-bg::after {
+          content: '';
+          position: absolute;
+          inset: 0;
+          background: rgba(0, 0, 0, 0.3);
+        }
+
+        .hero-content {
+          position: relative;
+          z-index: 2;
+          display: grid;
+          place-items: center;
+          height: 100vh;
+          color: white;
+          text-shadow: 0 2px 10px rgba(0,0,0,.4);
+        }
+
+        .page-section {
+          position: relative;
+          z-index: 2;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+          .hero-wrapper { 
+            transform: none !important;
+            filter: none !important;
+          }
+        }
+      `}</style>
+    </div>
+  )
+}

@@ -1,0 +1,75 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Chats collection with proper access control
+    match /chats/{chatId} {
+      // Users can read/write their own chats
+      allow read, write: if request.auth != null && 
+        (request.auth.uid == chatId || 
+         request.auth.uid == 'user_' + chatId ||
+         request.auth.uid == 'admin');
+      
+      // Allow creation of new chats without authentication (for chatbot)
+      allow create: if true;
+      
+      // Allow reading chat data without authentication (for chatbot)
+      allow read: if true;
+      
+      // Allow updates to chat status without authentication (for chatbot)
+      allow update: if true;
+      
+      // Admin can do everything (when auth is implemented)
+      allow read, write, list: if request.auth != null && request.auth.uid == 'admin';
+      
+      // Messages subcollection
+      match /messages/{messageId} {
+        // Users can read messages in their chats
+        allow read: if request.auth != null && 
+          (request.auth.uid == chatId || 
+           request.auth.uid == 'user_' + chatId ||
+           request.auth.uid == 'admin');
+        
+        // Allow reading messages without authentication (for chatbot)
+        allow read, list: if true;
+        
+        // Allow creating messages without authentication (for chatbot)
+        allow create: if request.resource.data.sender in ['user', 'admin', 'system'] &&
+          request.resource.data.text is string &&
+          request.resource.data.createdAt != null;
+        
+        // Admin can do everything (when auth is implemented)
+        allow read, write, list: if request.auth != null && request.auth.uid == 'admin';
+      }
+    }
+    
+    // AI Conversations collection - for chatbot AI conversations
+    match /ai_conversations/{conversationId} {
+      // Allow creation of AI conversations (chatbot creates them)
+      allow create: if true;
+      
+      // Allow updates to existing conversations (for message count, last activity, etc.)
+      allow update: if true;
+      
+      // Admin can read all AI conversations
+      allow read, list: if request.auth != null && request.auth.uid == 'admin';
+      
+      // Admin can delete AI conversations
+      allow delete: if request.auth != null && request.auth.uid == 'admin';
+      
+      // Messages subcollection for AI conversations
+      match /messages/{messageId} {
+        // Allow creation of messages in AI conversations (chatbot creates them)
+        allow create: if true;
+        
+        // Admin can read all AI conversation messages
+        allow read, list: if request.auth != null && request.auth.uid == 'admin';
+        
+        // Admin can delete AI conversation messages
+        allow delete: if request.auth != null && request.auth.uid == 'admin';
+      }
+    }
+    
+    // All other collections are denied by default
+  }
+}

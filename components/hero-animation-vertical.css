@@ -1,0 +1,101 @@
+.hero-vertical {
+  background: #f9fafc;
+  padding: 100px 20px 60px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.cat-wrapper-vertical {
+  max-width: 400px; /* Increased from 300px to 400px as requested */
+  margin: 0 auto;
+  transform: translateY(-80px); /* Changed from -60px to -80px as requested */
+}
+
+.cat-placeholder {
+  width: 300px;
+  height: 300px;
+  margin: 0 auto;
+  background-color: rgba(0, 0, 0, 0.05);
+  border-radius: 50%;
+}
+
+.text-wrapper-vertical {
+  margin-top: 40px; /* Increased to accommodate the higher cat */
+  font-size: 32px;
+  font-weight: 600;
+  line-height: 1.2;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+  height: 60px;
+}
+
+.static-text-vertical {
+  white-space: nowrap;
+}
+
+.words-container-vertical {
+  height: 40px;
+  overflow: hidden;
+  position: relative;
+}
+
+.words-list-vertical {
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.5s ease-in-out;
+}
+
+.words-list-vertical span {
+  height: 40px;
+  line-height: 40px;
+  display: block;
+  min-width: 120px;
+  text-align: left;
+}
+
+.dot-vertical {
+  width: 10px;
+  height: 10px;
+  background: black;
+  border-radius: 50%;
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  top: 5px;
+  animation: dotFallVertical 1.5s ease-in-out infinite;
+}
+
+@keyframes dotFallVertical {
+  0% {
+    top: 5px;
+    transform: translateX(-50%) scale(1, 1);
+    opacity: 1;
+  }
+  20% {
+    transform: translateX(-50%) scale(1, 1.1);
+  }
+  60% {
+    transform: translateX(-50%) scale(1.4, 0.5);
+  }
+  100% {
+    top: 80px;
+    transform: translateX(-50%) scale(0.7, 1.3);
+    opacity: 0;
+  }
+}
+
+/* Mobile styles - keeping the same values for consistency */
+@media (max-width: 768px) {
+  .text-wrapper-vertical {
+    font-size: 24px;
+  }
+
+  .words-list-vertical span {
+    min-width: 90px;
+  }
+
+  /* Not overriding cat-wrapper-vertical for mobile since we want the same values */
+}
