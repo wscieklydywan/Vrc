@@ -76,7 +76,7 @@ Pamiętaj: Twój sukces mierzy się liczbą użytkowników przekierowanych do Li
         "X-Title": "Reklamour Chatbot",
       },
       body: JSON.stringify({
-        model: "meta-llama/llama-3.3-70b-instruct:free",
+        model: "deepseek/deepseek-r1-0528:free",
         messages: [systemMessage, ...messages],
         temperature: 0.5,
         max_tokens: 2000,
